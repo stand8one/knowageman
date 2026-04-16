@@ -144,9 +144,135 @@ summary: <一句话说明>
 
 ---
 
+## 版本控制
+
+本知识库整体纳入 **Git 版本控制**，每一次 ingest / lint / query 重大变更都应当留下 commit 记录。
+
+### 基本规则
+
+| 场景 | 动作 |
+|------|------|
+| 日常 ingest / lint | 完成后 `git add -A && git commit` |
+| AGENTS.md 修改 | 必须打 tag（`agents/vX.X.X`） |
+| 批量操作后 | 统一 commit，不零散提交 |
+| 每个 commit | 必须有 `log.md` 对应追加记录 |
+
+### Commit 消息规范
+
+参考 [Conventional Commits](https://www.conventionalcommits.org/)：
+
+```
+<type>: <简短描述>
+
+[可选 Body] 详细说明
+
+[可选 Footer] BREAKING CHANGE / 关联 issues
+```
+
+**type 类型**：
+
+| type | 适用场景 |
+|------|---------|
+| `feat:` | 新增 wiki 页面、引入新分类 |
+| `fix:` | 修复断链、清理孤儿页面 |
+| `ingest:` | 批量 ingest 新文章 |
+| `lint:` | 健康度修复 |
+| `docs:` | 修改 AGENTS.md / README |
+| `refactor:` | 重构页面结构、整理标签 |
+
+**示例**：
+```
+ingest: add YC 2025 predictions and Demo Day articles
+
+- raw/yc-2025-predictions.md
+- raw/yc-demo-day-2025.md
+- wiki/yc-2025-predictions.md
+- wiki/yc-demo-day-2025.md
+- 更新 index.md (+2 页面)
+
+Closes #3
+```
+
+```
+fix: resolve [[wikilink]] broken links in llm-agents-overview
+
+- 清理无效 wikilink 引用 3 处
+- 将 [[TODO:xxx]] 改为 [TODO:xxx] 格式避免误判
+```
+
+```
+ingests: batch ingest 3 YC Garry Tan articles
+
+- raw/garry-tan-gbrain-open-source-2026.md
+- raw/yc-2025-predictions-ai-stablecoin.md
+- raw/yc-demo-day-2025-ai-startup-speed.md
+
+wiki/ +3 pages
+```
+
+### AGENTS.md 版本标签
+
+每次修改 AGENTS.md（行为规范变更）须同步：
+
+1. 打 Git tag：`git tag -a agents/v0.X.Y -m "描述"`
+2. 在 log.md 追加对应记录
+3. 在 CHANGELOG.md 追加条目
+
+**CHANGELOG.md 格式**：
+```markdown
+# Changelog
+
+## [agents/v0.2.0] — 2026-04-16
+
+### Added
+- 版本控制规范（Git commit 流程）
+- Commit message 模板
+
+### Changed
+- AGENTS.md 新增"版本控制"章节
+```
+
+### 分支策略
+
+| 分支 | 用途 |
+|------|------|
+| `main` | 稳定版本，生产可用 |
+| `dev` | 日常 ingest / lint 操作主分支 |
+| `feat/<topic>` | 探索性重构（多页面结构变更） |
+
+- 所有操作默认在 `dev` 分支进行
+- `main` 分支仅接受来自 `dev` 的合并
+- `feat/*` 分支完成并 review 后合并到 `dev`
+
+### Git 操作辅助命令
+
+```bash
+# 查看最近 commits
+git log --oneline -10
+
+# 查看状态
+git status
+
+# 查看变更统计
+git diff --stat
+
+# 查看某次 commit 详情
+git show <sha>
+
+# 列出所有 tag
+git tag -l
+
+# 查看当前版本
+git describe --tags
+```
+
+---
+
 ## log.md 规范
 
 只追加，不删除，不修改旧记录。
+
+每次 commit 后，在 log.md 对应日期下追加本次 commit 的 summary。
 
 ```
 ## 2026-04-16
